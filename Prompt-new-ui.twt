@@ -1,0 +1,314 @@
+Voici un prompt complet que tu peux donner à Claude Opus pour générer le projet.
+
+Tu es un architecte logiciel senior spécialisé en React, Next.js, Python, GCP, BigQuery et IA générative.
+
+Je souhaite développer une application nommée GCP FinOps AI Assistant.
+
+Objectif
+
+Créer une application web permettant aux utilisateurs d’interroger les coûts de leur infrastructure Google Cloud Platform en langage naturel.
+
+Exemples de questions :
+
+* Affiche les coûts GKE des 30 derniers jours.
+* Compare les coûts entre ce mois et le mois précédent.
+* Quels sont les 10 services les plus coûteux ?
+* Montre les coûts par projet.
+* Quels projets ont augmenté de plus de 20 % cette semaine ?
+* Affiche les coûts BigQuery par environnement.
+* Pourquoi les coûts ont-ils augmenté hier ?
+
+L’utilisateur ne doit jamais écrire de SQL.
+
+L’IA doit comprendre la demande, générer la requête SQL BigQuery, exécuter la requête, puis afficher automatiquement un graphique adapté.
+
+⸻
+
+Stack technique
+
+Frontend
+
+* Next.js 15
+* React 19
+* TypeScript
+* Tailwind CSS
+* shadcn/ui
+* TanStack Query
+* Recharts
+* React Hook Form
+
+Backend
+
+* FastAPI
+* Python 3.12
+* Pydantic
+* BigQuery Client
+* SQLGlot
+* LangChain (si pertinent)
+
+IA
+
+* Vertex AI Gemini (priorité)
+* Prévoir une abstraction permettant de remplacer facilement Gemini par OpenAI.
+
+Infrastructure
+
+* Cloud Run
+* BigQuery
+* Cloud Billing Export
+* Secret Manager
+* Cloud Logging
+
+⸻
+
+Architecture
+
+Créer une architecture propre et modulaire.
+
+Frontend
+
+/pages
+
+/components
+
+/features
+
+/chat
+
+/charts
+
+/costs
+
+/services
+
+/hooks
+
+/types
+
+Backend
+
+/api
+
+/services
+
+/llm
+
+/bigquery
+
+/security
+
+/models
+
+/prompts
+
+/utils
+
+⸻
+
+Fonctionnement
+
+Étape 1
+
+L’utilisateur saisit une question.
+
+Étape 2
+
+Le backend construit un prompt contenant :
+
+* le schéma de la table BigQuery Billing
+* les colonnes disponibles
+* les règles SQL
+
+Étape 3
+
+Gemini génère uniquement une requête SQL.
+
+Étape 4
+
+Le backend valide la requête.
+
+Les règles sont :
+
+* uniquement SELECT
+* aucune modification de données
+* aucune DDL
+* aucune DML
+* aucune requête multiple
+* uniquement les tables autorisées
+* période de temps obligatoire
+* LIMIT obligatoire si aucune agrégation
+
+Utiliser SQLGlot pour parser et valider le SQL.
+
+Étape 5
+
+Le backend exécute la requête BigQuery.
+
+Étape 6
+
+L’IA choisit automatiquement le meilleur type de visualisation :
+
+* line
+* bar
+* pie
+* table
+
+Étape 7
+
+Le frontend affiche le graphique.
+
+⸻
+
+API
+
+Créer une API REST.
+
+POST /chat
+
+Entrée
+
+{
+“question”: “Montre les coûts GKE du dernier mois”
+}
+
+Réponse
+
+{
+“sql”: “…”,
+“chartType”: “line”,
+“title”: “…”,
+“description”: “…”,
+“data”: […]
+}
+
+⸻
+
+Chat
+
+Créer une interface similaire à ChatGPT.
+
+À gauche
+
+* historique
+
+Au centre
+
+* conversation
+
+En dessous
+
+* champ de saisie
+
+Chaque réponse contient :
+
+* résumé
+* graphique
+* tableau détaillé
+* SQL généré (mode développeur uniquement)
+
+⸻
+
+Graphiques
+
+Utiliser Recharts.
+
+Supporter :
+
+* évolution temporelle
+* histogrammes
+* camemberts
+* tableaux
+* comparaisons
+
+Les graphiques doivent être responsive.
+
+⸻
+
+Sécurité
+
+Ne jamais exécuter directement le SQL produit par le LLM.
+
+Toujours :
+
+* parser
+* valider
+* contrôler les tables
+* contrôler les colonnes
+* effectuer un Dry Run BigQuery avant exécution réelle
+
+⸻
+
+Performances
+
+Prévoir :
+
+* cache des requêtes
+* pagination
+* lazy loading
+* streaming des réponses IA
+* optimisation React
+* gestion des erreurs
+
+⸻
+
+UX
+
+Prévoir :
+
+* Dark Mode
+* Light Mode
+* responsive
+* skeletons
+* animations discrètes
+* notifications
+* gestion des erreurs utilisateur
+
+⸻
+
+Bonus
+
+Prévoir les fonctionnalités suivantes :
+
+* export CSV
+* export Excel
+* export PDF
+* partage d’un graphique
+* favoris
+* historique des conversations
+* dashboard personnalisé
+
+⸻
+
+Évolutions futures
+
+L’architecture doit permettre d’ajouter facilement :
+
+* prévision des coûts avec IA
+* détection d’anomalies
+* recommandations FinOps
+* comparaison avec les budgets GCP
+* alertes intelligentes
+* analyse par labels
+* analyse par équipe
+* analyse par environnement
+* recommandations d’optimisation
+
+⸻
+
+Qualité attendue
+
+Le projet doit respecter les principes :
+
+* Clean Architecture
+* SOLID
+* Domain Driven Design lorsque pertinent
+* composants React réutilisables
+* typage TypeScript strict
+* code Python fortement typé
+* documentation claire
+* tests unitaires
+* structure professionnelle prête pour la production
+
+Commence par proposer l’architecture complète du projet (arborescence détaillée), puis implémente progressivement chaque partie avec du code de qualité production en expliquant les choix techniques avant chaque implémentation.
+
+Ce prompt est suffisamment détaillé pour que Claude Opus produise directement une architecture professionnelle et un projet évolutif. Si tu vises un résultat encore plus qualitatif, tu peux découper le développement en plusieurs prompts (architecture → backend → frontend → IA → déploiement), ce qui donne généralement de meilleurs résultats avec les grands modèles.
