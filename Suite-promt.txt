@@ -1,0 +1,165 @@
+Deux modes d’utilisation
+
+L’application doit proposer deux modèles d’interaction complémentaires.
+
+⸻
+
+Mode 1 — Assistant IA en langage naturel
+
+Ce mode permet à l’utilisateur de poser une question dans un chat.
+
+Exemples :
+
+* “Montre-moi les coûts GKE sur les 30 derniers jours”
+* “Pourquoi les coûts ont augmenté hier ?”
+* “Compare les coûts par projet entre ce mois-ci et le mois dernier”
+* “Quels services consomment le plus ?”
+
+Fonctionnement :
+
+1. L’utilisateur écrit une question.
+2. L’IA comprend l’intention.
+3. L’IA génère une requête SQL BigQuery sécurisée.
+4. Le backend valide la requête.
+5. BigQuery retourne les données.
+6. L’IA choisit le meilleur format d’affichage.
+7. L’application affiche le résultat sous forme de graphique, tableau et résumé.
+
+⸻
+
+Mode 2 — Dashboard direct type Looker Studio
+
+Ce mode permet à l’utilisateur de construire une visualisation sans passer par le chat.
+
+L’utilisateur choisit directement :
+
+* période
+* projet GCP
+* service GCP
+* SKU
+* environnement
+* équipe
+* label
+* type de graphique
+* métrique à afficher
+
+Exemples de vues :
+
+* coûts par projet
+* coûts par service
+* coûts par jour
+* top 10 services
+* évolution mensuelle
+* comparaison période précédente
+* répartition par label
+* coûts par environnement
+* coûts par équipe
+
+Fonctionnement :
+
+1. L’utilisateur sélectionne les filtres.
+2. L’application construit une requête BigQuery prédéfinie.
+3. Le backend valide les paramètres.
+4. BigQuery retourne les données.
+5. Le frontend affiche directement le graphique.
+
+Dans ce mode, l’IA ne génère pas forcément de SQL. Elle peut être utilisée uniquement pour :
+
+* expliquer le graphique
+* résumer les tendances
+* détecter les anomalies
+* proposer des recommandations FinOps
+
+⸻
+
+Navigation produit
+
+Prévoir deux entrées principales dans l’application :
+
+1. AI Chat
+    * interface conversationnelle
+    * génération de graphes à partir du langage naturel
+2. Dashboards
+    * interface visuelle type Looker Studio
+    * filtres
+    * graphiques configurables
+    * widgets sauvegardables
+
+⸻
+
+Architecture fonctionnelle
+
+Le backend doit distinguer deux pipelines.
+
+Pipeline Chat IA
+
+Question utilisateur
+→ analyse IA
+→ génération SQL
+→ validation SQL
+→ exécution BigQuery
+→ génération graphique
+→ résumé IA
+→ réponse conversationnelle
+
+Pipeline Dashboard Direct
+
+Filtres utilisateur
+→ génération SQL via templates sécurisés
+→ validation paramètres
+→ exécution BigQuery
+→ réponse graphique
+→ explication IA optionnelle
+
+⸻
+
+Modèle de données frontend
+
+Prévoir un modèle commun de visualisation :
+
+{
+“title”: “Coûts par service”,
+“description”: “Évolution des coûts GCP par service”,
+“chartType”: “line”,
+“dimensions”: [“usage_date”],
+“metrics”: [“cost”],
+“filters”: {
+“project”: “my-project”,
+“service”: “Compute Engine”,
+“period”: “last_30_days”
+},
+“data”: []
+}
+
+Ce modèle doit être utilisé par les deux modes :
+
+* chat IA
+* dashboard direct
+
+⸻
+
+Contraintes importantes
+
+Le mode Dashboard doit être plus déterministe et sécurisé que le mode Chat.
+
+Les requêtes du dashboard doivent être basées sur :
+
+* templates SQL
+* paramètres validés
+* dimensions autorisées
+* métriques autorisées
+* filtres whitelistés
+
+Le mode Chat peut utiliser l’IA pour générer le SQL, mais doit toujours passer par la validation stricte.
+
+⸻
+
+Objectif produit
+
+L’application doit combiner :
+
+* la flexibilité d’un assistant IA
+* la simplicité d’un dashboard Looker Studio
+* la sécurité d’un backend contrôlé
+* la puissance analytique de BigQuery
+* une expérience utilisateur moderne en React/Next.js
