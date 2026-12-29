@@ -1,0 +1,169 @@
+<!-- Schéma des flux SIR2 : SVG + CSS, sans JavaScript. À coller dans la macro HTML de Confluence.
+     Classes v2 à v5 = vues où l'élément reste net ; la vue 1 montre tout. Détails au survol : balises <title>. -->
+<div class="sir2">
+<style>
+.sir2 { position:relative; max-width:1370px; font-family:Arial,Helvetica,sans-serif; color:#1f2937; }
+.sir2 > input { position:absolute; opacity:0; pointer-events:none; }
+.sir2-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.sir2-tabs label { padding:6px 14px; border:1px solid #cbd5e1; border-radius:16px; background:#f8fafc; font-size:13px; cursor:pointer; }
+.sir2-tabs label:hover { border-color:#64748b; }
+#sir2-v1:checked ~ .sir2-tabs label[for="sir2-v1"],
+#sir2-v2:checked ~ .sir2-tabs label[for="sir2-v2"],
+#sir2-v3:checked ~ .sir2-tabs label[for="sir2-v3"],
+#sir2-v4:checked ~ .sir2-tabs label[for="sir2-v4"],
+#sir2-v5:checked ~ .sir2-tabs label[for="sir2-v5"] { background:#1f2937; border-color:#1f2937; color:#fff; }
+#sir2-v1:focus-visible ~ .sir2-tabs label[for="sir2-v1"],
+#sir2-v2:focus-visible ~ .sir2-tabs label[for="sir2-v2"],
+#sir2-v3:focus-visible ~ .sir2-tabs label[for="sir2-v3"],
+#sir2-v4:focus-visible ~ .sir2-tabs label[for="sir2-v4"],
+#sir2-v5:focus-visible ~ .sir2-tabs label[for="sir2-v5"] { outline:3px solid #60a5fa; outline-offset:2px; }
+.sir2-canvas { border:1px solid #e2e8f0; border-radius:10px; background:#fff; overflow-x:auto; }
+.sir2-canvas svg { display:block; width:100%; min-width:1000px; height:auto; }
+.sir2-canvas .el { transition:opacity .2s; }
+#sir2-v2:checked ~ .sir2-canvas .el:not(.v2),
+#sir2-v3:checked ~ .sir2-canvas .el:not(.v3),
+#sir2-v4:checked ~ .sir2-canvas .el:not(.v4),
+#sir2-v5:checked ~ .sir2-canvas .el:not(.v5) { opacity:.12; }
+#sir2-v2:checked ~ .sir2-table tbody tr:not(.v2),
+#sir2-v3:checked ~ .sir2-table tbody tr:not(.v3),
+#sir2-v4:checked ~ .sir2-table tbody tr:not(.v4),
+#sir2-v5:checked ~ .sir2-table tbody tr:not(.v5) { display:none; }
+.sir2-canvas text { font-size:12px; fill:#1f2937; text-anchor:middle; }
+.sir2-canvas .t { font-size:13.5px; font-weight:bold; }
+.sir2-canvas .z { font-size:12px; font-weight:bold; fill:#475569; text-anchor:start; }
+.sir2-canvas .lg { text-anchor:start; }
+.sir2-canvas .node .s { stroke-width:1.5; }
+.sir2-canvas .node:hover .s { stroke-width:3; }
+.sir2-canvas .flow path { fill:none; stroke-width:2; }
+.sir2-canvas .flow .hit { stroke:transparent; stroke-width:14; }
+.sir2-canvas .flow:hover .l { stroke-width:4; }
+.sir2-canvas .flow circle { fill:#fff; stroke-width:1.5; }
+.sir2-canvas .flow .n { font-size:10.5px; font-weight:bold; }
+.sir2-canvas .flow .id { font-size:11px; font-weight:bold; }
+.sir2-canvas .c-ext .s { fill:#fff; stroke:#64748b; }
+.sir2-canvas .c-st .s { fill:#e6f7e4; stroke:#3f8f3a; }
+.sir2-canvas .c-svc .s { fill:#e6edf9; stroke:#4a6fb5; }
+.sir2-canvas .c-db .s { fill:#fff8cc; stroke:#a68a00; }
+.sir2-canvas .c-s3 .s { fill:#dcf7f7; stroke:#0e8a8a; }
+.sir2-canvas .c-aws .s { fill:#fde8e8; stroke:#c24141; }
+.sir2-canvas .f-in .l { stroke:#a21caf; marker-end:url(#sir2-a-in); }
+.sir2-canvas .f-in.both .l { marker-start:url(#sir2-a-in); }
+.sir2-canvas .f-in circle { stroke:#a21caf; }
+.sir2-canvas .f-in .id { fill:#a21caf; }
+.sir2-canvas .f-out .l { stroke:#1d4ed8; marker-end:url(#sir2-a-out); }
+.sir2-canvas .f-out.both .l { marker-start:url(#sir2-a-out); }
+.sir2-canvas .f-out circle { stroke:#1d4ed8; }
+.sir2-canvas .f-out .id { fill:#1d4ed8; }
+.sir2-canvas .f-api .l { stroke:#b45309; marker-end:url(#sir2-a-api); }
+.sir2-canvas .f-api.both .l { marker-start:url(#sir2-a-api); }
+.sir2-canvas .f-api circle { stroke:#b45309; }
+.sir2-canvas .f-api .id { fill:#b45309; }
+.sir2-canvas .f-int .l { stroke:#475569; marker-end:url(#sir2-a-int); }
+.sir2-canvas .f-int.both .l { marker-start:url(#sir2-a-int); }
+.sir2-canvas .f-int circle { stroke:#475569; }
+.sir2-canvas .f-int .id { fill:#475569; }
+.sir2-table { width:100%; border-collapse:collapse; margin-top:16px; font-size:13px; }
+.sir2-table th, .sir2-table td { padding:6px 10px; border-bottom:1px solid #e2e8f0; text-align:left; }
+.sir2-table th { background:#f1f5f9; }
+</style>
+<input type="radio" name="sir2-view" id="sir2-v1" aria-label="Vue 1 : Vue complète" checked>
+<input type="radio" name="sir2-view" id="sir2-v2" aria-label="Vue 2 : Fichiers entrants (CFT)">
+<input type="radio" name="sir2-view" id="sir2-v3" aria-label="Vue 3 : API assureurs">
+<input type="radio" name="sir2-view" id="sir2-v4" aria-label="Vue 4 : Distribution sortante">
+<input type="radio" name="sir2-view" id="sir2-v5" aria-label="Vue 5 : Alimentation SIR2 AWS">
+<div class="sir2-tabs">
+<label for="sir2-v1">1. Vue complète</label>
+<label for="sir2-v2">2. Fichiers entrants (CFT)</label>
+<label for="sir2-v3">3. API assureurs</label>
+<label for="sir2-v4">4. Distribution sortante</label>
+<label for="sir2-v5">5. Alimentation SIR2 AWS</label>
+</div>
+<div class="sir2-canvas">
+<svg viewBox="0 0 1370 910" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flux SIR2 entre partenaires, SecureTransport, périmètre DRCP et AWS">
+<defs><marker id="sir2-a-in" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto-start-reverse"><path d="M0 0L11 5.5L0 11Z" fill="#a21caf"/></marker><marker id="sir2-a-out" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto-start-reverse"><path d="M0 0L11 5.5L0 11Z" fill="#1d4ed8"/></marker><marker id="sir2-a-api" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto-start-reverse"><path d="M0 0L11 5.5L0 11Z" fill="#b45309"/></marker><marker id="sir2-a-int" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto-start-reverse"><path d="M0 0L11 5.5L0 11Z" fill="#475569"/></marker></defs>
+<rect x="435" y="102" width="915" height="670" rx="10" fill="#fafbfd" stroke="#94a3b8" stroke-dasharray="4 4"/>
+<text class="z" x="447" y="122">PÉRIMÈTRE DRCP</text>
+<text class="z" x="20" y="122">PARTENAIRES</text>
+<!-- FLUX -->
+<g class="el v2 flow f-in"><title>1. Dun and Bradstreet → SIC (dnb-connector, debor-service) · Fichier via SecureTransport DNBSICPD</title><path class="hit" d="M190 170H450"/><path class="l" d="M190 170H450"/><text class="id" x="400" y="163">DNBSICPD</text><circle cx="215" cy="170" r="10"/><text class="n" x="215" y="173.5">1</text></g>
+<g class="el v2 flow f-in"><title>2. Eurotitrisation → CEQ credit-service · Fichier via SecureTransport EURSIC01</title><path class="hit" d="M190 322H450"/><path class="l" d="M190 322H450"/><text class="id" x="400" y="315">EURSIC01</text><circle cx="215" cy="322" r="10"/><text class="n" x="215" y="325.5">2</text></g>
+<g class="el v2 flow f-in"><title>3. Kyriba → CEQ credit-service · Fichier via SecureTransport</title><path class="hit" d="M190 362H450"/><path class="l" d="M190 362H450"/><circle cx="215" cy="362" r="10"/><text class="n" x="215" y="365.5">3</text></g>
+<g class="el v2 flow f-in"><title>4. Zenith → CEQ credit-service · Fichier via SecureTransport</title><path class="hit" d="M190 402H450"/><path class="l" d="M190 402H450"/><circle cx="215" cy="402" r="10"/><text class="n" x="215" y="405.5">4</text></g>
+<g class="el v2 flow f-in"><title>5. DEMICA → CEQ credit-service · Fichier via SecureTransport</title><path class="hit" d="M190 498H375V437H450"/><path class="l" d="M190 498H375V437H450"/><circle cx="215" cy="498" r="10"/><text class="n" x="215" y="501.5">5</text></g>
+<g class="el v2 flow f-in"><title>6. DEMICA → S3 line_by_line (DEMICA) · Fichier via SecureTransport DEMSIR01</title><path class="hit" d="M190 622H450"/><path class="l" d="M190 622H450"/><text class="id" x="400" y="615">DEMSIR01</text><circle cx="215" cy="622" r="10"/><text class="n" x="215" y="625.5">6</text></g>
+<g class="el v2 flow f-in"><title>7. ENGIE → S3 line_by_line (ENGIE) · Fichier via SecureTransport</title><path class="hit" d="M190 714H450"/><path class="l" d="M190 714H450"/><circle cx="215" cy="714" r="10"/><text class="n" x="215" y="717.5">7</text></g>
+<g class="el v4 flow f-out"><title>8. S3 market_data → DEMICA · Fichier via SecureTransport SIRDEM01</title><path class="hit" d="M450 540H190"/><path class="l" d="M450 540H190"/><text class="id" x="400" y="533">SIRDEM01</text><circle cx="215" cy="540" r="10"/><text class="n" x="215" y="543.5">8</text></g>
+<g class="el v3 flow f-api both"><title>9. Allianz Trade ↔ Allianz-connector · API</title><path class="hit" d="M812 72V135"/><path class="l" d="M812 72V135"/><circle cx="812" cy="103" r="10"/><text class="n" x="812" y="106.5">9</text></g>
+<g class="el v3 flow f-api both"><title>10. Coface ↔ Coface-connector · API</title><path class="hit" d="M1021 72V135"/><path class="l" d="M1021 72V135"/><circle cx="1021" cy="103" r="10"/><text class="n" x="1021" y="106.5">10</text></g>
+<g class="el v3 flow f-api both"><title>11. Atradius ↔ Atradius-connector · API</title><path class="hit" d="M1230 72V135"/><path class="l" d="M1230 72V135"/><circle cx="1230" cy="103" r="10"/><text class="n" x="1230" y="106.5">11</text></g>
+<g class="el v5 flow f-int"><title>12. SIC (dnb-connector, debor-service) → SIR2 AWS · Interne</title><path class="hit" d="M555 205V265H1230V330"/><path class="l" d="M555 205V265H1230V330"/><circle cx="555" cy="235" r="10"/><text class="n" x="555" y="238.5">12</text></g>
+<g class="el v3 v5 flow f-int"><title>13. Allianz-connector → SIR2 AWS · Interne</title><path class="hit" d="M812 205V265H1230V330"/><path class="l" d="M812 205V265H1230V330"/><circle cx="812" cy="235" r="10"/><text class="n" x="812" y="238.5">13</text></g>
+<g class="el v3 v5 flow f-int"><title>14. Coface-connector → SIR2 AWS · Interne</title><path class="hit" d="M1021 205V265H1230V330"/><path class="l" d="M1021 205V265H1230V330"/><circle cx="1021" cy="235" r="10"/><text class="n" x="1021" y="238.5">14</text></g>
+<g class="el v3 v5 flow f-int"><title>15. Atradius-connector → SIR2 AWS · Interne</title><path class="hit" d="M1230 205V330"/><path class="l" d="M1230 205V330"/><circle cx="1230" cy="235" r="10"/><text class="n" x="1230" y="238.5">15</text></g>
+<g class="el v5 flow f-int"><title>16. CEQ credit-service → CEQ Database (Sybase) · Interne</title><path class="hit" d="M660 377H710"/><path class="l" d="M660 377H710"/><circle cx="683" cy="357" r="10"/><text class="n" x="683" y="360.5">16</text></g>
+<g class="el v5 flow f-int both"><title>17. CEQ Database (Sybase) ↔ SIR2 micro services · Interne</title><path class="hit" d="M840 377H910"/><path class="l" d="M840 377H910"/><circle cx="875" cy="377" r="10"/><text class="n" x="875" y="380.5">17</text></g>
+<g class="el v4 flow f-out"><title>18. SIR2 micro services → S3 market_data · Interne</title><path class="hit" d="M910 540H660"/><path class="l" d="M910 540H660"/><circle cx="785" cy="540" r="10"/><text class="n" x="785" y="543.5">18</text></g>
+<g class="el v5 flow f-int"><title>19. S3 line_by_line (DEMICA) → SIR2 micro services · Interne</title><path class="hit" d="M660 622H910"/><path class="l" d="M660 622H910"/><circle cx="785" cy="622" r="10"/><text class="n" x="785" y="625.5">19</text></g>
+<g class="el v5 flow f-int"><title>20. S3 line_by_line (ENGIE) → SIR2 micro services · Interne</title><path class="hit" d="M660 714H910"/><path class="l" d="M660 714H910"/><circle cx="785" cy="714" r="10"/><text class="n" x="785" y="717.5">20</text></g>
+<g class="el v5 flow f-int"><title>21. Utilisateur GMD → SIR2 micro services · Fichiers de setup</title><path class="hit" d="M975 815V746"/><path class="l" d="M975 815V746"/><circle cx="975" cy="794" r="10"/><text class="n" x="975" y="797.5">21</text></g>
+<g class="el v5 flow f-int"><title>22. SIR2 micro services → SIR2 AWS · Interne</title><path class="hit" d="M1040 420H1130"/><path class="l" d="M1040 420H1130"/><circle cx="1080" cy="420" r="10"/><text class="n" x="1080" y="423.5">22</text></g>
+<g class="el v5 flow f-int"><title>23. SIR2 micro services → SIR2 AWS · Interne</title><path class="hit" d="M1040 622H1130"/><path class="l" d="M1040 622H1130"/><circle cx="1080" cy="622" r="10"/><text class="n" x="1080" y="625.5">23</text></g>
+<g class="el v4 flow f-out"><title>24. SIR2 micro services → Partage réseau GMD / Securitization / CIS · Fichier (solution temporaire)</title><path class="hit" d="M1040 714H1220V815"/><path class="l" d="M1040 714H1220V815"/><circle cx="1130" cy="714" r="10"/><text class="n" x="1130" y="717.5">24</text></g>
+<!-- BOÎTES -->
+<g class="el v2 node c-ext"><title>Dun and Bradstreet</title><rect class="s" x="20" y="145" width="170" height="50" rx="6"/><text class="t" x="105" y="174.5">Dun and Bradstreet</text></g>
+<g class="el v2 node c-ext"><title>Eurotitrisation</title><rect class="s" x="20" y="305" width="170" height="34" rx="6"/><text class="t" x="105" y="326.5">Eurotitrisation</text></g>
+<g class="el v2 node c-ext"><title>Kyriba</title><rect class="s" x="20" y="345" width="170" height="34" rx="6"/><text class="t" x="105" y="366.5">Kyriba</text></g>
+<g class="el v2 node c-ext"><title>Zenith</title><rect class="s" x="20" y="385" width="170" height="34" rx="6"/><text class="t" x="105" y="406.5">Zenith</text></g>
+<g class="el v2 v4 node c-ext"><title>DEMICA</title><rect class="s" x="20" y="480" width="170" height="160" rx="6"/><text class="t" x="105" y="556.5">DEMICA</text><text x="105" y="572.5">Azure Cloud</text></g>
+<g class="el v2 node c-ext"><title>ENGIE</title><rect class="s" x="20" y="689" width="170" height="50" rx="6"/><text class="t" x="105" y="710.5">ENGIE</text><text x="105" y="726.5">AWS Cloud / SAP</text></g>
+<g class="el v2 v4 node c-st"><title>CA-GIP SecureTransport : passage de tous les échanges de fichiers avec les partenaires</title><rect class="s" x="240" y="135" width="110" height="611" rx="6"/><text class="t" x="295" y="437">CA-GIP</text><text x="295" y="453">SecureTransport</text></g>
+<g class="el v3 node c-ext"><title>Allianz Trade (AZT)</title><rect class="s" x="720" y="20" width="184" height="52" rx="6"/><text class="t" x="812" y="42.5">Allianz Trade (AZT)</text><text x="812" y="58.5">API Catalogue</text></g>
+<g class="el v3 v5 node c-svc"><title>Allianz-connector</title><rect class="s" x="720" y="135" width="184" height="70" rx="6"/><text class="t" x="812" y="166.5">Allianz-connector</text><text x="812" y="182.5">SIR2 micro service</text></g>
+<g class="el v3 node c-ext"><title>Coface</title><rect class="s" x="929" y="20" width="184" height="52" rx="6"/><text class="t" x="1021" y="42.5">Coface</text><text x="1021" y="58.5">API Catalogue</text></g>
+<g class="el v3 v5 node c-svc"><title>Coface-connector</title><rect class="s" x="929" y="135" width="184" height="70" rx="6"/><text class="t" x="1021" y="166.5">Coface-connector</text><text x="1021" y="182.5">SIR2 micro service</text></g>
+<g class="el v3 node c-ext"><title>Atradius</title><rect class="s" x="1138" y="20" width="184" height="52" rx="6"/><text class="t" x="1230" y="42.5">Atradius</text><text x="1230" y="58.5">API Catalogue</text></g>
+<g class="el v3 v5 node c-svc"><title>Atradius-connector</title><rect class="s" x="1138" y="135" width="184" height="70" rx="6"/><text class="t" x="1230" y="166.5">Atradius-connector</text><text x="1230" y="182.5">SIR2 micro service</text></g>
+<g class="el v2 v5 node c-svc"><title>SIC micro services</title><rect class="s" x="450" y="135" width="210" height="70" rx="6"/><text class="t" x="555" y="158.5">SIC micro services</text><text x="555" y="174.5">dnb-connector</text><text x="555" y="190.5">debor-service</text></g>
+<g class="el v2 v5 node c-svc"><title>CEQ micro service</title><rect class="s" x="450" y="300" width="210" height="155" rx="6"/><text class="t" x="555" y="374">CEQ micro service</text><text x="555" y="390">credit-service</text></g>
+<g class="el v5 node c-db"><title>CEQ Database</title><path class="s" d="M710 342A65 7 0 0 1 840 342V412A65 7 0 0 1 710 412Z"/><path class="s" style="fill:none" d="M710 342A65 7 0 0 0 840 342"/><text class="t" x="775" y="377.5">CEQ Database</text><text x="775" y="393.5">Sybase</text></g>
+<g class="el v4 node c-s3"><title>/s3-b-sir2-prd-demica/output/market_data</title><path class="s" d="M450 509A105 7 0 0 1 660 509V565A105 7 0 0 1 450 565Z"/><path class="s" style="fill:none" d="M450 509A105 7 0 0 0 660 509"/><text class="t" x="555" y="537.5">SIR2 S3 ECS</text><text x="555" y="553.5">…/output/market_data</text></g>
+<g class="el v2 v5 node c-s3"><title>/s3-b-sir2-prd-demica/input/line_by_line</title><path class="s" d="M450 594A105 7 0 0 1 660 594V650A105 7 0 0 1 450 650Z"/><path class="s" style="fill:none" d="M450 594A105 7 0 0 0 660 594"/><text class="t" x="555" y="622.5">SIR2 S3 ECS</text><text x="555" y="638.5">…/input/line_by_line</text></g>
+<g class="el v2 v5 node c-s3"><title>s3-b-sir2-prd-input/line_by_line/engie</title><path class="s" d="M450 686A105 7 0 0 1 660 686V742A105 7 0 0 1 450 742Z"/><path class="s" style="fill:none" d="M450 686A105 7 0 0 0 660 686"/><text class="t" x="555" y="714.5">SIR2 S3 ECS</text><text x="555" y="730.5">…/line_by_line/engie</text></g>
+<g class="el v4 v5 node c-svc"><title>SIR2</title><rect class="s" x="910" y="300" width="130" height="446" rx="6"/><text class="t" x="975" y="519.5">SIR2</text><text x="975" y="535.5">micro services</text></g>
+<g class="el v3 v5 node c-aws"><title>SIR2 AWS</title><rect class="s" x="1130" y="330" width="200" height="320" rx="6"/><text class="t" x="1230" y="494.5">SIR2 AWS</text></g>
+<g class="el v5 node c-ext"><title>Utilisateur GMD</title><rect class="s" x="890" y="815" width="170" height="50" rx="6"/><text class="t" x="975" y="836.5">Utilisateur GMD</text><text x="975" y="852.5">fichiers de setup</text></g>
+<g class="el v4 node c-ext"><title>\\cmfrfi002\titrimontage\Equipe CIS\3. Transactions\1.TR\ENGIE MAFRA\1 - Financement\1 - Fichiers client ou agent</title><path class="s" d="M1090 822A130 7 0 0 1 1350 822V884A130 7 0 0 1 1090 884Z"/><path class="s" style="fill:none" d="M1090 822A130 7 0 0 0 1350 822"/><text class="t" x="1220" y="845.5">Partage réseau GMD</text><text x="1220" y="861.5">Securitization / CIS Team</text><text x="1220" y="877.5">solution temporaire</text></g>
+<!-- LÉGENDE -->
+<text class="z" x="20" y="815">LÉGENDE</text><path d="M20 835h34" stroke="#a21caf" stroke-width="3"/><text class="lg" x="62" y="839">Fichier entrant</text><path d="M235 835h34" stroke="#1d4ed8" stroke-width="3"/><text class="lg" x="277" y="839">Fichier sortant</text><path d="M20 861h34" stroke="#b45309" stroke-width="3"/><text class="lg" x="62" y="865">API assureur</text><path d="M235 861h34" stroke="#475569" stroke-width="3"/><text class="lg" x="277" y="865">Flux interne</text>
+</svg>
+</div>
+<table class="sir2-table">
+<thead><tr><th>N°</th><th>Source</th><th></th><th>Cible</th><th>Canal</th><th>Identifiant CFT</th></tr></thead>
+<tbody>
+<tr class="v2"><td>1</td><td>Dun and Bradstreet</td><td>→</td><td>SIC (dnb-connector, debor-service)</td><td>Fichier via SecureTransport</td><td>DNBSICPD</td></tr>
+<tr class="v2"><td>2</td><td>Eurotitrisation</td><td>→</td><td>CEQ credit-service</td><td>Fichier via SecureTransport</td><td>EURSIC01</td></tr>
+<tr class="v2"><td>3</td><td>Kyriba</td><td>→</td><td>CEQ credit-service</td><td>Fichier via SecureTransport</td><td>—</td></tr>
+<tr class="v2"><td>4</td><td>Zenith</td><td>→</td><td>CEQ credit-service</td><td>Fichier via SecureTransport</td><td>—</td></tr>
+<tr class="v2"><td>5</td><td>DEMICA</td><td>→</td><td>CEQ credit-service</td><td>Fichier via SecureTransport</td><td>—</td></tr>
+<tr class="v2"><td>6</td><td>DEMICA</td><td>→</td><td>S3 line_by_line (DEMICA)</td><td>Fichier via SecureTransport</td><td>DEMSIR01</td></tr>
+<tr class="v2"><td>7</td><td>ENGIE</td><td>→</td><td>S3 line_by_line (ENGIE)</td><td>Fichier via SecureTransport</td><td>—</td></tr>
+<tr class="v4"><td>8</td><td>S3 market_data</td><td>→</td><td>DEMICA</td><td>Fichier via SecureTransport</td><td>SIRDEM01</td></tr>
+<tr class="v3"><td>9</td><td>Allianz Trade</td><td>↔</td><td>Allianz-connector</td><td>API</td><td>—</td></tr>
+<tr class="v3"><td>10</td><td>Coface</td><td>↔</td><td>Coface-connector</td><td>API</td><td>—</td></tr>
+<tr class="v3"><td>11</td><td>Atradius</td><td>↔</td><td>Atradius-connector</td><td>API</td><td>—</td></tr>
+<tr class="v5"><td>12</td><td>SIC (dnb-connector, debor-service)</td><td>→</td><td>SIR2 AWS</td><td>Interne</td><td>—</td></tr>
+<tr class="v3 v5"><td>13</td><td>Allianz-connector</td><td>→</td><td>SIR2 AWS</td><td>Interne</td><td>—</td></tr>
+<tr class="v3 v5"><td>14</td><td>Coface-connector</td><td>→</td><td>SIR2 AWS</td><td>Interne</td><td>—</td></tr>
+<tr class="v3 v5"><td>15</td><td>Atradius-connector</td><td>→</td><td>SIR2 AWS</td><td>Interne</td><td>—</td></tr>
+<tr class="v5"><td>16</td><td>CEQ credit-service</td><td>→</td><td>CEQ Database (Sybase)</td><td>Interne</td><td>—</td></tr>
+<tr class="v5"><td>17</td><td>CEQ Database (Sybase)</td><td>↔</td><td>SIR2 micro services</td><td>Interne</td><td>—</td></tr>
+<tr class="v4"><td>18</td><td>SIR2 micro services</td><td>→</td><td>S3 market_data</td><td>Interne</td><td>—</td></tr>
+<tr class="v5"><td>19</td><td>S3 line_by_line (DEMICA)</td><td>→</td><td>SIR2 micro services</td><td>Interne</td><td>—</td></tr>
+<tr class="v5"><td>20</td><td>S3 line_by_line (ENGIE)</td><td>→</td><td>SIR2 micro services</td><td>Interne</td><td>—</td></tr>
+<tr class="v5"><td>21</td><td>Utilisateur GMD</td><td>→</td><td>SIR2 micro services</td><td>Fichiers de setup</td><td>—</td></tr>
+<tr class="v5"><td>22</td><td>SIR2 micro services</td><td>→</td><td>SIR2 AWS</td><td>Interne</td><td>—</td></tr>
+<tr class="v5"><td>23</td><td>SIR2 micro services</td><td>→</td><td>SIR2 AWS</td><td>Interne</td><td>—</td></tr>
+<tr class="v4"><td>24</td><td>SIR2 micro services</td><td>→</td><td>Partage réseau GMD / Securitization / CIS</td><td>Fichier (solution temporaire)</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
